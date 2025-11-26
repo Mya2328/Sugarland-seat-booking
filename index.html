@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sugarland Theaters – Seat Booking</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    :root {
+      --bg: #050816;
+      --bg-elevated: #0e1220;
+      --bg-elevated-soft: #15182a;
+      --accent: #ffb347;
+      --accent-strong: #ff8c42;
+      --accent-soft: rgba(255, 179, 71, 0.18);
+      --danger: #ff5c7a;
+      --muted: #6b7187;
+      --text: #f7f7ff;
+      --text-soft: #c4c7dd;
+      --border-subtle: rgba(255, 255, 255, 0.06);
+      --radius-lg: 18px;
+      --radius-pill: 999px;
+      --shadow-soft: 0 16px 40px rgba(0, 0, 0, 0.55);
+      --transition-fast: 140ms ease-out;
+      --seat-size-desktop: 26px;
+      --seat-size-tablet: 30px;
+      --seat-size-mobile: 36px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #20264a 0, #050816 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app {
+      max-width: 1200px;
+      width: 100%;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.03),
+        rgba(0, 0, 0, 0.88)
+      );
+      border-radius: 28px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 18px 18px 72px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Header / movie info */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .branding {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 30% 20%, #ffe6b5, #ff8c42);
+      box-shadow: 0 0 16px rgba(255, 140, 66, 0.8);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .logo-dot::after {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border-radius: inherit;
+      border: 2px solid rgba(0, 0, 0, 0.45);
+    }
+
+    .branding-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .branding-text h1 {
+      font-size: 1.1rem;
+      margin: 0;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-soft);
+    }
+
+    .branding-text span {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .session-info {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .chip {
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: rgba(0, 0, 0, 0.3);
+      font-size: 0.78rem;
+      color: var(--text-soft);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip--primary {
+      border-color: rgba(255, 179, 71, 0.5);
+      background: linear-gradient(
+        135deg,
+        rgba(255, 179, 71, 0.18),
+        rgba(255, 140, 66, 0.18)
+      );
+      color: #ffe4c0;
+    }
+
+    .chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    /* Layout */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(260px, 2.1fr);
+      gap: 20px;
+      align-items: flex-start;
+    }
+
+    .panel {
+      background: radial-gradient(circle at top left, #20264a, #070b15);
+      border-radius: 22px;
+      padding: 16px 16px 18px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .panel-title {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .panel-title h2 {
+      font-size: 1rem;
+      margin: 0;
+    }
+
+    .panel-title span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .panel-header-cta {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-soft);
+      transition: background var(--transition-fast), transform var(--transition-fast),
+        box-shadow var(--transition-fast), color var(--transition-fast),
+        border-color var(--transition-fast);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(10px);
+    }
+
+    .btn span {
+      font-size: 0.9em;
+    }
+
+    .btn--primary {
+      background: linear-gradient(135deg, var(--accent-strong), #ff5c7a);
+      color: #1b0b08;
+      box-shadow: 0 12px 25px rgba(255, 140, 66, 0.6);
+      border-color: transparent;
+    }
+
+    .btn--ghost {
+      background: rgba(0, 0, 0, 0.35);
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .btn--primary:hover:not(:disabled) {
+      filter: brightness(1.05);
+      transform: translateY(-1.5px) scale(1.01);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    /* Seat map panel */
+    .screen-banner {
+      position: relative;
+      text-align: center;
+      margin: 4px 0 10px;
+    }
+
+    .screen-banner-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(to right, #414b76, #a2b0ff);
+      filter: blur(0.2px);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.7);
+    }
+
+    .screen-banner-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      font-size: 0.72rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.7);
+      pointer-events: none;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+    }
+
+    .section-toggle-mobile {
+      display: none;
+      margin-bottom: 10px;
+      border-radius: 999px;
+      padding: 4px;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .section-toggle-list {
+      display: flex;
+      gap: 4px;
+    }
+
+    .section-toggle-btn {
+      flex: 1;
+      font-size: 0.78rem;
+      padding: 6px 0;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text-soft);
+      transition: background var(--transition-fast), color var(--transition-fast),
+        transform var(--transition-fast);
+    }
+
+    .section-toggle-btn--active {
+      background: var(--accent-soft);
+      color: #ffe6c1;
+      transform: translateY(-1px);
+    }
+
+    .seat-grid-container {
+      background: radial-gradient(circle at top, #2a3259, #050716);
+      border-radius: 18px;
+      padding: 12px 10px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.55);
+      max-height: 380px;
+      overflow: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+    }
+
+    .seat-grid-container::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .seat-grid-container::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+    }
+
+    .row-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      width: 24px;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .seat-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .seat-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .seat-row-inner {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr)) 10px repeat(6, minmax(0, 1fr));
+      gap: 3px;
+      align-items: center;
+      justify-items: center;
+    }
+
+    .row-number {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 4px;
+      display: flex;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .row-number span {
+      width: 20px;
+      text-align: center;
+    }
+
+    .seat {
+      width: var(--seat-size-desktop);
+      height: var(--seat-size-desktop);
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: radial-gradient(circle at 30% 20%, #354066, #171c32);
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.8);
+      cursor: pointer;
+      position: relative;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast),
+        border-color var(--transition-fast), background var(--transition-fast),
+        opacity var(--transition-fast), filter var(--transition-fast);
+    }
+
+    .seat::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: inherit;
+      border: 1px solid rgba(0, 0, 0, 0.5);
+      opacity: 0.9;
+    }
+
+    .seat--regular {
+      background: radial-gradient(circle at 30% 20%, #46527f, #181d30);
+    }
+
+    .seat--premium {
+      border-color: rgba(255, 179, 71, 0.95);
+      background: radial-gradient(circle at 30% 20%, #ffe6b5, #ff8c42);
+      box-shadow: 0 4px 10px rgba(255, 140, 66, 0.7);
+    }
+
+    .seat--disabled {
+      opacity: 0.18;
+      cursor: default;
+      box-shadow: none;
+      border-style: dotted;
+    }
+
+    .seat--occupied {
+      background: radial-gradient(circle at 30% 20%, #2a2f49, #101426);
+      border-color: rgba(255, 255, 255, 0.12);
+      box-shadow: none;
+      cursor: default;
+      opacity: 0.35;
+    }
+
+    .seat--selected {
+      background: radial-gradient(circle at 30% 20%, #ffe6b5, #ff8c42);
+      box-shadow: 0 4px 12px rgba(255, 140, 66, 0.95);
+      border-color: rgba(0, 0, 0, 0.6);
+      transform: translateY(-2px) scale(1.03);
+      filter: saturate(1.1);
+    }
+
+    .seat:hover:not(.seat--occupied):not(.seat--disabled) {
+      transform: translateY(-1px) scale(1.02);
+      box-shadow: 0 4px 10px rgba(11, 232, 129, 0.4);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 0.76rem;
+      color: var(--text-soft);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .legend-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
+    }
+
+    .legend-swatch--available {
+      background: radial-gradient(circle at 30% 20%, #46527f, #181d30);
+    }
+
+    .legend-swatch--selected {
+      background: radial-gradient(circle at 30% 20%, #ffe6b5, #ff8c42);
+    }
+
+    .legend-swatch--occupied {
+      background: radial-gradient(circle at 30% 20%, #2a2f49, #101426);
+    }
+
+    .legend-swatch--premium {
+      background: radial-gradient(circle at 30% 20%, #ffefc2, #ffb347);
+    }
+
+    /* Summary panel */
+    .summary-body {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 0.86rem;
+    }
+
+    .summary-section {
+      background: rgba(0, 0, 0, 0.5);
+      border-radius: 14px;
+      padding: 10px 11px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .summary-section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .summary-section-title {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .summary-movie-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .summary-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .summary-meta-pill {
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--text-soft);
+    }
+
+    .summary-seats-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 130px;
+      overflow: auto;
+      padding-right: 2px;
+    }
+
+    .summary-seat-pill {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.8rem;
+      color: var(--text-soft);
+    }
+
+    .summary-seat-pill-main {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .summary-seat-label {
+      font-weight: 500;
+      color: #fef3dc;
+    }
+
+    .summary-seat-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .summary-seat-price {
+      font-weight: 600;
+      font-size: 0.8rem;
+      color: var(--accent);
+      margin-left: 10px;
+    }
+
+    .summary-seat-remove {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.9rem;
+      margin-left: 4px;
+      padding: 0 2px;
+      border-radius: 999px;
+      transition: background var(--transition-fast), color var(--transition-fast),
+        transform var(--transition-fast);
+    }
+
+    .summary-seat-remove:hover {
+      color: var(--danger);
+      background: rgba(255, 92, 122, 0.06);
+      transform: translateY(-0.5px);
+    }
+
+    .summary-empty-state {
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding: 6px 1px;
+    }
+
+    .summary-price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      margin-top: 4px;
+    }
+
+    .summary-price-row--total {
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    .summary-price-row--total span:last-child {
+      font-size: 1rem;
+      color: var(--accent);
+    }
+
+    .summary-note {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    /* Desktop-only helper controls under map */
+    .seating-helpers {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .seating-helpers span {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .seating-helpers small {
+      font-size: 0.76rem;
+    }
+
+    .zoom-slider {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .zoom-slider input[type="range"] {
+      width: 110px;
+    }
+
+    /* Mobile checkout bar */
+    .mobile-checkout-bar {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 10px;
+      max-width: 520px;
+      width: calc(100% - 24px);
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(5, 8, 22, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.9);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      backdrop-filter: blur(18px);
+      z-index: 999;
+    }
+
+    .mobile-checkout-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .mobile-checkout-info strong {
+      font-size: 0.8rem;
+      color: var(--text);
+    }
+
+    .mobile-checkout-cta {
+      flex-shrink: 0;
+    }
+
+    .btn--full {
+      width: 100%;
+      justify-content: center;
+    }
+
+    /* Responsiveness */
+    @media (max-width: 1023px) {
+      .layout {
+        grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1.5fr);
+      }
+    }
+
+    @media (max-width: 767px) {
+      body {
+        padding: 8px;
+      }
+
+      .app {
+        padding: 10px 10px 64px;
+        border-radius: 22px;
+      }
+
+      .app-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .session-info {
+        justify-content: flex-start;
+      }
+
+      .layout {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .panel {
+        padding: 12px 12px 14px;
+      }
+
+      .seat-grid-container {
+        max-height: 320px;
+      }
+
+      .seat {
+        width: var(--seat-size-mobile);
+        height: var(--seat-size-mobile);
+        border-radius: 11px;
+      }
+
+      .section-toggle-mobile {
+        display: block;
+      }
+
+      .seating-helpers {
+        display: none;
+      }
+
+      .mobile-checkout-bar {
+        display: flex;
+      }
+
+      .summary-panel {
+        order: 2;
+      }
+
+      .seat-map-panel {
+        order: 1;
+      }
+    }
+
+    @media (min-width: 768px) and (max-width: 1023px) {
+      .seat {
+        width: var(--seat-size-tablet);
+        height: var(--seat-size-tablet);
+      }
+
+      .seat-grid-container {
+        max-height: 340px;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .mobile-checkout-bar {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="branding">
+        <div class="logo-dot"></div>
+        <div class="branding-text">
+          <h1>SUGARLAND THEATERS</h1>
+          <span>Responsive Seat Booking Prototype</span>
+        </div>
+      </div>
+      <div class="session-info">
+        <div class="chip chip--primary">
+          <span class="chip-dot"></span>
+          <span>“Starfall: The Midnight Premiere”</span>
+        </div>
+        <div class="chip">
+          <span>Today · 19:30</span>
+          <span>·</span>
+          <span>Screen 4 · Rowed Layout</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- Seat map -->
+      <section class="panel seat-map-panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <h2>Choose your seats</h2>
+            <span>Tap to select · Tap again to deselect</span>
+          </div>
+          <div class="panel-header-cta">
+            <button class="btn btn--ghost" id="best-available-btn">
+              <span>✨ Best available</span>
+            </button>
+            <button class="btn btn--ghost" id="clear-selection-btn">
+              <span>Clear</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="screen-banner">
+          <div class="screen-banner-bar"></div>
+          <div class="screen-banner-label">SCREEN</div>
+        </div>
+
+        <!-- Mobile section selector -->
+        <div class="section-toggle-mobile">
+          <div class="section-toggle-list">
+            <button
+              class="section-toggle-btn section-toggle-btn--active"
+              data-zone="front"
+            >
+              Front
+            </button>
+            <button class="section-toggle-btn" data-zone="middle">
+              Middle
+            </button>
+            <button class="section-toggle-btn" data-zone="back">
+              Back
+            </button>
+          </div>
+        </div>
+
+        <div class="seat-grid-container">
+          <div class="seat-grid" id="seat-grid"></div>
+        </div>
+
+        <div class="row-number" aria-hidden="true">
+          <span>1</span><span>2</span><span>3</span><span>4</span
+          ><span>5</span><span>6</span>
+          <span></span>
+          <span>7</span><span>8</span><span>9</span><span>10</span
+          ><span>11</span><span>12</span>
+        </div>
+
+        <div class="legend" aria-hidden="true">
+          <div class="legend-item">
+            <span class="legend-swatch legend-swatch--available"></span>
+            <span>Available</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-swatch legend-swatch--selected"></span>
+            <span>Selected</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-swatch legend-swatch--occupied"></span>
+            <span>Occupied</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-swatch legend-swatch--premium"></span>
+            <span>Premium</span>
+          </div>
+        </div>
+
+        <div class="seating-helpers">
+          <span>
+            ⌘ + scroll for browser zoom.
+            <small> On touch devices, pinch to zoom the page.</small>
+          </span>
+          <div class="zoom-slider">
+            <small>Seat size</small>
+            <input type="range" id="zoom-range" min="80" max="140" value="100" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Summary -->
+      <aside class="panel summary-panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <h2>Booking summary</h2>
+            <span>Seats update in real time as you tap</span>
+          </div>
+        </div>
+
+        <div class="summary-body">
+          <div class="summary-section">
+            <div class="summary-section-header">
+              <div class="summary-section-title">Session</div>
+            </div>
+            <div class="summary-movie-title">Starfall: The Midnight Premiere</div>
+            <div class="summary-meta">
+              <div class="summary-meta-pill">Today · 19:30</div>
+              <div class="summary-meta-pill">Screen 4 · Sugarland Downtown</div>
+              <div class="summary-meta-pill">Original · English · Dolby Atmos</div>
+            </div>
+          </div>
+
+          <div class="summary-section">
+            <div class="summary-section-header">
+              <div class="summary-section-title">Your seats</div>
+              <button class="btn" id="clear-selection-btn-secondary">
+                Clear all
+              </button>
+            </div>
+            <div class="summary-seats-list" id="summary-seats-list"></div>
+            <div class="summary-empty-state" id="summary-empty-state">
+              No seats selected yet. Tap on the seat map to begin.
+            </div>
+          </div>
+
+          <div class="summary-section">
+            <div class="summary-section-header">
+              <div class="summary-section-title">Pricing</div>
+            </div>
+            <div class="summary-price-row">
+              <span>Regular</span>
+              <span>£<span id="price-regular">0.00</span></span>
+            </div>
+            <div class="summary-price-row">
+              <span>Premium</span>
+              <span>£<span id="price-premium">0.00</span></span>
+            </div>
+            <div class="summary-price-row summary-price-row--total">
+              <span>Total</span>
+              <span>£<span id="price-total">0.00</span></span>
+            </div>
+            <div class="summary-note">
+              Seats are held for 5 minutes while you complete your booking.
+              The Sugarland team will later connect this prototype to their
+              live inventory &amp; payment.
+            </div>
+          </div>
+
+          <div class="summary-section">
+            <button class="btn btn--primary btn--full" id="desktop-checkout-btn">
+              Continue to payment
+            </button>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Mobile sticky checkout -->
+    <div class="mobile-checkout-bar" id="mobile-checkout-bar">
+      <div class="mobile-checkout-info">
+        <strong><span id="mobile-seat-count">0</span> seats selected</strong>
+        <span>Total: £<span id="mobile-total">0.00</span></span>
+      </div>
+      <div class="mobile-checkout-cta">
+        <button class="btn btn--primary">
+          <span>Continue</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---- Data model ----
+    const rows = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"];
+    const cols = 12;
+    const PRICES = {
+      regular: 10.0,
+      premium: 14.5,
+    };
+
+    const seatData = [];
+
+    function getZoneForRow(rowIndex) {
+      if (rowIndex <= 2) return "front"; // A–C
+      if (rowIndex <= 6) return "middle"; // D–G
+      return "back"; // H–J
+    }
+
+    // Populate seat map with some sample availability
+    rows.forEach((rowLabel, rowIndex) => {
+      for (let col = 1; col <= cols; col++) {
+        const id = rowLabel + col;
+        const isPremium = rowIndex >= 4 && rowIndex <= 7 && col >= 4 && col <= 9;
+        const zone = getZoneForRow(rowIndex);
+
+        let status = "available";
+        if (Math.random() < 0.18) status = "occupied"; // random taken seats
+        if (Math.random() < 0.03) status = "disabled"; // blocked seats
+
+        seatData.push({
+          id,
+          row: rowLabel,
+          col,
+          zone,
+          type: isPremium ? "premium" : "regular",
+          status,
+          selected: false,
+        });
+      }
+    });
+
+    // ---- Rendering ----
+    const seatGridEl = document.getElementById("seat-grid");
+    const summaryListEl = document.getElementById("summary-seats-list");
+    const summaryEmptyEl = document.getElementById("summary-empty-state");
+    const priceRegularEl = document.getElementById("price-regular");
+    const pricePremiumEl = document.getElementById("price-premium");
+    const priceTotalEl = document.getElementById("price-total");
+    const mobileSeatCountEl = document.getElementById("mobile-seat-count");
+    const mobileTotalEl = document.getElementById("mobile-total");
+    const mobileCheckoutBarEl = document.getElementById("mobile-checkout-bar");
+
+    let activeZoneMobile = "front";
+
+    function isMobile() {
+      return window.innerWidth < 768;
+    }
+
+    function getVisibleRows() {
+      if (!isMobile()) return rows; // all rows on tablet & desktop
+      return rows.filter((rowLabel, idx) => getZoneForRow(idx) === activeZoneMobile);
+    }
+
+    function renderSeatGrid() {
+      seatGridEl.innerHTML = "";
+      const visibleRows = getVisibleRows();
+
+      visibleRows.forEach((rowLabel) => {
+        const rowIndex = rows.indexOf(rowLabel);
+        const rowSeats = seatData.filter((s) => s.row === rowLabel);
+
+        const rowEl = document.createElement("div");
+        rowEl.className = "seat-row";
+
+        const leftLabel = document.createElement("div");
+        leftLabel.className = "row-label";
+        leftLabel.textContent = rowLabel;
+
+        const rightLabel = leftLabel.cloneNode(true);
+
+        const innerEl = document.createElement("div");
+        innerEl.className = "seat-row-inner";
+
+        rowSeats.forEach((seat) => {
+          // spacer (aisle)
+          if (seat.col === 7) {
+            const spacer = document.createElement("div");
+            spacer.style.width = "10px";
+            spacer.style.height = "1px";
+            innerEl.appendChild(spacer);
+          }
+
+          const seatBtn = document.createElement("button");
+          seatBtn.classList.add("seat");
+          seatBtn.classList.add(
+            seat.type === "premium" ? "seat--premium" : "seat--regular"
+          );
+
+          if (seat.status === "occupied") {
+            seatBtn.classList.add("seat--occupied");
+          } else if (seat.status === "disabled") {
+            seatBtn.classList.add("seat--disabled");
+          }
+
+          if (seat.selected) {
+            seatBtn.classList.add("seat--selected");
+          }
+
+          seatBtn.dataset.seatId = seat.id;
+          seatBtn.setAttribute(
+            "aria-label",
+            `Row ${seat.row}, seat ${seat.col}. ${
+              seat.type === "premium" ? "Premium" : "Regular"
+            }. ${seat.status === "available" ? "Available" : seat.status}`
+          );
+          seatBtn.addEventListener("click", onSeatClick);
+
+          innerEl.appendChild(seatBtn);
+        });
+
+        rowEl.appendChild(leftLabel);
+        rowEl.appendChild(innerEl);
+        rowEl.appendChild(rightLabel);
+
+        seatGridEl.appendChild(rowEl);
+      });
+    }
+
+    function renderSummary() {
+      const selectedSeats = seatData.filter((s) => s.selected);
+      summaryListEl.innerHTML = "";
+
+      if (!selectedSeats.length) {
+        summaryEmptyEl.style.display = "block";
+      } else {
+        summaryEmptyEl.style.display = "none";
+
+        selectedSeats
+          .sort((a, b) => {
+            const rowDiff = rows.indexOf(a.row) - rows.indexOf(b.row);
+            if (rowDiff !== 0) return rowDiff;
+            return a.col - b.col;
+          })
+          .forEach((seat) => {
+            const pill = document.createElement("div");
+            pill.className = "summary-seat-pill";
+
+            const main = document.createElement("div");
+            main.className = "summary-seat-pill-main";
+
+            const label = document.createElement("span");
+            label.className = "summary-seat-label";
+            label.textContent = `${seat.row}${seat.col}`;
+
+            const sub = document.createElement("span");
+            sub.className = "summary-seat-sub";
+            sub.textContent = `${
+              seat.type === "premium" ? "Premium" : "Regular"
+            } · ${seat.zone.charAt(0).toUpperCase() + seat.zone.slice(1)} zone`;
+
+            main.appendChild(label);
+            main.appendChild(sub);
+
+            const price = document.createElement("span");
+            price.className = "summary-seat-price";
+            price.textContent = `£${seat.type === "premium" ? PRICES.premium.toFixed(2) : PRICES.regular.toFixed(2)}`;
+
+            const remove = document.createElement("button");
+            remove.className = "summary-seat-remove";
+            remove.innerHTML = "×";
+            remove.title = "Remove seat";
+            remove.addEventListener("click", () => {
+              seat.selected = false;
+              renderSeatGrid();
+              renderSummary();
+              renderMobileBar();
+            });
+
+            pill.appendChild(main);
+            pill.appendChild(price);
+            pill.appendChild(remove);
+
+            summaryListEl.appendChild(pill);
+          });
+      }
+
+      const regularSeats = selectedSeats.filter((s) => s.type === "regular");
+      const premiumSeats = selectedSeats.filter((s) => s.type === "premium");
+
+      const regularTotal = regularSeats.length * PRICES.regular;
+      const premiumTotal = premiumSeats.length * PRICES.premium;
+      const total = regularTotal + premiumTotal;
+
+      priceRegularEl.textContent = regularTotal.toFixed(2);
+      pricePremiumEl.textContent = premiumTotal.toFixed(2);
+      priceTotalEl.textContent = total.toFixed(2);
+    }
+
+    function renderMobileBar() {
+      const selectedSeats = seatData.filter((s) => s.selected);
+      const total =
+        selectedSeats.filter((s) => s.type === "regular").length * PRICES.regular +
+        selectedSeats.filter((s) => s.type === "premium").length * PRICES.premium;
+
+      mobileSeatCountEl.textContent = selectedSeats.length;
+      mobileTotalEl.textContent = total.toFixed(2);
+
+      if (isMobile() && selectedSeats.length > 0) {
+        mobileCheckoutBarEl.style.display = "flex";
+      } else {
+        mobileCheckoutBarEl.style.display = "none";
+      }
+    }
+
+    // ---- Event handlers ----
+    function onSeatClick(e) {
+      const seatId = e.currentTarget.dataset.seatId;
+      const seat = seatData.find((s) => s.id === seatId);
+      if (!seat || seat.status !== "available") return;
+
+      seat.selected = !seat.selected;
+
+      renderSeatGrid();
+      renderSummary();
+      renderMobileBar();
+    }
+
+    function clearSelection() {
+      seatData.forEach((s) => {
+        s.selected = false;
+      });
+      renderSeatGrid();
+      renderSummary();
+      renderMobileBar();
+    }
+
+    function selectBestAvailable() {
+      const desiredCount = 2;
+      const availableSeats = seatData.filter(
+        (s) => s.status === "available" && !s.selected
+      );
+
+      if (!availableSeats.length) return;
+
+      // naive: pick two adjacent premium seats in middle rows if possible,
+      // otherwise fall back to any available
+      const preferredRows = ["E", "F", "D", "G"];
+
+      let chosen = [];
+
+      outer: for (const rowLabel of preferredRows) {
+        const rowSeats = availableSeats
+          .filter((s) => s.row === rowLabel)
+          .sort((a, b) => a.col - b.col);
+
+        for (let i = 0; i < rowSeats.length - (desiredCount - 1); i++) {
+          const group = rowSeats.slice(i, i + desiredCount);
+          const consecutive = group.every(
+            (s, idx) => idx === 0 || s.col === group[idx - 1].col + 1
+          );
+          const allPremium = group.every((s) => s.type === "premium");
+
+          if (consecutive && allPremium) {
+            chosen = group;
+            break outer;
+          }
+        }
+      }
+
+      if (!chosen.length) {
+        chosen = availableSeats.slice(0, desiredCount);
+      }
+
+      chosen.forEach((seat) => {
+        seat.selected = true;
+      });
+
+      renderSeatGrid();
+      renderSummary();
+      renderMobileBar();
+    }
+
+    function handleZoomInput(e) {
+      const val = Number(e.target.value); // 80–140
+      const factor = val / 100;
+      const baseSize = isMobile()
+        ? parseInt(
+            getComputedStyle(document.documentElement)
+              .getPropertyValue("--seat-size-mobile")
+              .replace("px", "")
+          )
+        : window.innerWidth < 1024
+        ? parseInt(
+            getComputedStyle(document.documentElement)
+              .getPropertyValue("--seat-size-tablet")
+              .replace("px", "")
+          )
+        : parseInt(
+            getComputedStyle(document.documentElement)
+              .getPropertyValue("--seat-size-desktop")
+              .replace("px", "")
+          );
+      const newSize = baseSize * factor;
+      document
+        .querySelectorAll(".seat")
+        .forEach((seat) => (seat.style.width = seat.style.height = newSize + "px"));
+    }
+
+    function handleZoneToggleClick(e) {
+      const btn = e.target.closest(".section-toggle-btn");
+      if (!btn) return;
+      const zone = btn.dataset.zone;
+      activeZoneMobile = zone;
+
+      document
+        .querySelectorAll(".section-toggle-btn")
+        .forEach((b) => b.classList.remove("section-toggle-btn--active"));
+      btn.classList.add("section-toggle-btn--active");
+
+      renderSeatGrid();
+    }
+
+    function handleResize() {
+      // When moving between mobile/tablet/desktop, we redraw to ensure visible rows are correct
+      renderSeatGrid();
+      renderMobileBar();
+    }
+
+    // ---- Attach events ----
+    document
+      .getElementById("clear-selection-btn")
+      .addEventListener("click", clearSelection);
+    document
+      .getElementById("clear-selection-btn-secondary")
+      .addEventListener("click", clearSelection);
+    document
+      .getElementById("best-available-btn")
+      .addEventListener("click", selectBestAvailable);
+
+    document
+      .getElementById("zoom-range")
+      .addEventListener("input", handleZoomInput);
+
+    document
+      .querySelector(".section-toggle-mobile")
+      .addEventListener("click", handleZoneToggleClick);
+
+    window.addEventListener("resize", () => {
+      // simple debouncing
+      clearTimeout(window.__resizeTimer);
+      window.__resizeTimer = setTimeout(handleResize, 120);
+    });
+
+    document
+      .getElementById("desktop-checkout-btn")
+      .addEventListener("click", () => {
+        const selectedSeats = seatData.filter((s) => s.selected);
+        if (!selectedSeats.length) {
+          alert("Select at least one seat to continue.");
+          return;
+        }
+        const summary = selectedSeats.map((s) => s.id).join(", ");
+        alert("In a real app, you’d now go to payment.\n\nSeats: " + summary);
+      });
+
+    // ---- Initial render ----
+    renderSeatGrid();
+    renderSummary();
+    renderMobileBar();
+  </script>
+</body>
+</html>
